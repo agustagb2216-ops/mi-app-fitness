@@ -131,21 +131,17 @@ function downloadTemplate() {
   URL.revokeObjectURL(url);
 }
 
-// NOTA: esta versión usa localStorage (solo el navegador de cada persona).
-// No hay backend real todavía: los datos no se sincronizan entre dispositivos.
-// El próximo paso ("seguir paso") es conectar Supabase acá para tener una
-// base de datos real con cuentas de usuario compartidas entre dispositivos.
 async function loadKey(key, fallback) {
   try {
-    const raw = localStorage.getItem(`fitness:${key}`);
-    return raw ? JSON.parse(raw) : fallback;
+    const res = await window.storage.get(key, false);
+    return res ? JSON.parse(res.value) : fallback;
   } catch {
     return fallback;
   }
 }
 async function saveKey(key, value) {
   try {
-    localStorage.setItem(`fitness:${key}`, JSON.stringify(value));
+    await window.storage.set(key, JSON.stringify(value), false);
   } catch (e) {
     console.error("storage error", e);
   }
@@ -378,9 +374,13 @@ export default function FitnessApp() {
 
   return (
     <Root>
-      <div className="max-w-md mx-auto min-h-[640px] flex flex-col" style={{ background: "var(--bg)" }}>
+      <div className="min-h-screen flex items-center justify-center py-0 md:py-10 px-0 md:px-4" style={{ background: "#000" }}>
+      <div
+        className="w-full max-w-md md:max-w-2xl lg:max-w-3xl min-h-[640px] md:min-h-[720px] flex flex-col md:rounded-2xl md:border overflow-hidden"
+        style={{ background: "var(--bg)", borderColor: "var(--line)" }}
+      >
         {/* Header */}
-        <div className="px-5 pt-6 pb-4" style={{ borderBottom: "1px dashed var(--line)" }}>
+        <div className="px-5 md:px-8 pt-6 pb-4" style={{ borderBottom: "1px dashed var(--line)" }}>
           <div className="flex items-center justify-between">
             <h1 style={{ fontFamily: "var(--font-display)", color: "var(--chalk)", fontSize: "34px", letterSpacing: "0.5px", lineHeight: 1 }}>
               PIZARRA
@@ -434,7 +434,7 @@ export default function FitnessApp() {
         )}
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto px-5 md:px-8 py-4">
           {activeSession ? (
             <SessionTab session={activeSession} toggleExercise={toggleExercise} setExerciseWeight={setExerciseWeight} finishSession={finishSession} cancel={() => setActiveSession(null)} />
           ) : tab === "calendario" ? (
@@ -510,6 +510,7 @@ export default function FitnessApp() {
           ))}
         </div>
       </div>
+      </div>
     </Root>
   );
 }
@@ -535,6 +536,7 @@ function Root({ children }) {
         input, button { font-family: var(--font-body); }
         input::placeholder { color: #6E8072; }
         * { box-sizing: border-box; }
+        html, body { background: #000; margin: 0; min-height: 100%; }
       `}</style>
       {children}
     </div>
